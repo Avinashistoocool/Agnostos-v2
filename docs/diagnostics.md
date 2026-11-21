@@ -69,6 +69,8 @@ Never "fix" this by turning verification off.
 | `! Stopped: 3 consecutive SMTP failures` | Safety stop | The rest stay unsent and safe. Fix the cause above and re-run |
 | `skipped: invalid address` | `verify` marked it undeliverable | `verify --repair --apply`, or `--allow-unverified` if you're sure |
 | `held ... outside local window` | It's outside 9-17 for that professor | Expected. Re-run later or add `--wait` |
+| Fewer first contacts than the target | A cap/window/guard is holding rows, or discovery/drafting/refill failed | Compare `stats` and the sender log with the separate refill job's last result; inspect held, skipped and failed counts before changing caps |
+| `OpenBLAS` memory allocation errors during discovery/refill | The separate preparation job ran out of available resources before making new drafts | Check the job's exit code and its own log, free memory or reduce parallel workers, then retry preparation; the sender cannot replenish drafts itself |
 | `is open in Excel (or otherwise locked)` | Workbook locked | Close Excel. If a sidecar `.pending-status.json` exists, it is merged automatically |
 
 **Is my account flagged?** Check these signs:

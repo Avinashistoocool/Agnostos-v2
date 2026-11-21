@@ -35,6 +35,7 @@ nav:
       - macOS: install-macos.md
       - Linux: install-linux.md
   - FAQ: faq.md
+  - Apify Actor: apify-actor.md
   - Diagnostics: diagnostics.md
   - Google Calendar: calendar.md
   - Technical report (PDF): Agnostos_Technical_Report.pdf

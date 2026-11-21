@@ -10,8 +10,13 @@ that helps students find research internships:
   specific, honest draft. Common AI tells are stripped out and unverifiable claims are flagged.
 - **Is the address right?** It checks every address and can find the one each professor publishes on
   their own page.
-- **When do I send it?** Slowly, from your own inbox, during each professor's working hours.
+- **When do I send it?** Slowly, from your own SMTP account; you can restrict sends to each recipient's local working hours.
 - **Did they answer?** It tracks replies, auto-replies and bounces, and drafts follow-ups for you to approve.
+
+First-contact drafts are saved locally for review; a scheduled live CLI sender can dispatch
+eligible drafts over your SMTP account without approving each one individually. Replies
+require approval before a live send. The separate [public Apify Actor](apify-actor.md)
+offers discovery and optional **unsent** drafts; it does not send mail.
 
 ## Get it
 
@@ -39,9 +44,11 @@ The full command reference is in the
 | [FAQ](faq.md) | Common questions about costs, sending, replies and safety |
 | [Diagnostics](diagnostics.md) | Health checks and fixes for every common error message |
 | [Google Calendar](calendar.md) | One-time setup for meeting-slot checks and calendar holds |
+| [Apify Actor](apify-actor.md) | Public discovery Actor, optional email suggestions and unsent drafts; no sending |
 | [Technical report (PDF)](Agnostos_Technical_Report.pdf) | Architecture and every scoring rule: matcher, discovery ranking, cost estimate, AI-tell score, address confidence, scheduling |
 
 !!! note
-    Agnostos drafts; you decide. Nothing is sent without `--live`, and every draft is written to your
-    spreadsheet first so you can read and edit it. The acceptance percentage is a model's estimate for
-    ordering your list, not a statistical probability.
+    First-contact live sends require `--live` (or an explicitly configured unattended task using it);
+    `--review` sends copies to your own inbox. Review workbook drafts before enabling unattended sends.
+    Replies need approval and `replies --send --live`. The acceptance percentage is a model's estimate
+    for ordering your list, not a statistical probability.

@@ -7,7 +7,7 @@ These are common questions about using Agnostos (v2, the command-line tool). For
 ## General
 
 **What does Agnostos actually do?**
-It reads your resume and finds professors whose recent papers overlap with your work (or uses a list you give it). It checks their email addresses and drafts one short, honest email per professor. It sends them slowly from your own mailbox, during each professor's working hours. It then watches your inbox for replies and drafts follow-ups for you to approve.
+The local CLI reads your resume and finds researchers whose recent papers overlap with your work (or uses a list you give it). It checks their email addresses and drafts one short, honest first-contact email per researcher in a local workbook. `send --live` sends eligible drafts through your SMTP mailbox, optionally restricted to each recipient's local working hours. `check-replies` scans for answers and `replies` drafts follow-ups for you to approve. The separate [public Apify Actor](apify-actor.md) only discovers researchers and optionally produces unsent drafts; it never sends mail.
 
 **Does it send from my email address?**
 Yes. Mail goes out through your own SMTP account, so replies come back to your normal inbox. Nothing passes through a third-party mail service.
@@ -55,10 +55,13 @@ It is the model's calibrated guess (1-100) at how likely this professor is to ta
 ## Sending
 
 **Why does it send so slowly?**
-On purpose. University and Gmail servers throttle or flag accounts that send many near-identical emails quickly. The defaults are 40 per day, 5-10 minutes apart, and only 9:00-17:00 on weekdays in the professor's own time zone. This keeps your account healthy and makes it more likely your email is read.
+On purpose. University and Gmail servers may throttle or flag accounts that send many similar emails quickly. The `.env.example` defaults are `DAILY_SEND_CAP=25`, `COLD_DAILY_HARD_CAP=40`, and random delays of 90-240 seconds. `SEND_LOCAL_WINDOW` is blank by default; the OS setup guides explicitly use `--local-window 9-17` (weekdays in the recipient's timezone). Configure a window when scheduling unattended sends rather than assuming it is always on.
 
 **Can I send more per day?**
-You can raise `DAILY_SEND_CAP`, but more than about 50 per day from one personal mailbox risks rate limits or spam flags. A better approach is to schedule a daily run (see your OS guide) and let it finish over a week or two.
+You can raise `DAILY_SEND_CAP` and the CLI's `COLD_DAILY_HARD_CAP` (range 1-90), but high-volume cold mail risks rate limits and spam flags. A goal of 70 new professors a day is **not** a promise of 70 sends. The native desktop independently caps each live job at 40. Real throughput depends on eligible verified addresses and drafts, focus and bounce guards, the per-domain weekly limit, recipient-local hours when configured, SMTP delivery, and successful discovery/drafting or daily refill jobs.
+
+**How are first-contact messages sent, and do I approve each one?**
+`discover` finds researchers; `verify --repair --apply` looks up addresses; `run --mode list` scores and saves drafts in the workbook. Review and edit drafts first (`send --dry-run` previews without sending, while `send --review` mails copies to **you**). A manual `send --live` asks for confirmation; an explicitly scheduled `send --live --yes` bypasses that prompt and sends eligible first-contact drafts through your configured SMTP account without per-draft approval. It records successful sends in the workbook and log, skips prior sends and guarded recipients, and holds rows outside the local window for later runs unless `--wait` is used. A running schedule does not itself generate fresh leads or guarantee a daily count; check `stats` and the discovery/refill and sender logs.
 
 **Will anyone get emailed twice?**
 No:
